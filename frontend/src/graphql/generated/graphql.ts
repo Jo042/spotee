@@ -121,12 +121,6 @@ export type FolderNameInput = {
   name: Scalars['String']['input'];
 };
 
-export type LikeResult = {
-  __typename?: 'LikeResult';
-  likeCount: Scalars['Int']['output'];
-  liked: Scalars['Boolean']['output'];
-};
-
 export type MoodTag = {
   __typename?: 'MoodTag';
   displayOrder: Scalars['Int']['output'];
@@ -148,7 +142,6 @@ export type Mutation = {
   likeSpot: Spot;
   removeBookmark: Spot;
   renameFolder: Folder;
-  toggleLike: LikeResult;
   unfollowUser: User;
   unlikeSpot: Spot;
   updateCollection: Collection;
@@ -212,11 +205,6 @@ export type MutationRemoveBookmarkArgs = {
 export type MutationRenameFolderArgs = {
   id: Scalars['ID']['input'];
   input: FolderNameInput;
-};
-
-
-export type MutationToggleLikeArgs = {
-  spotId: Scalars['ID']['input'];
 };
 
 

@@ -17,9 +17,6 @@ const LIKE_SPOT = `
 const UNLIKE_SPOT = `
   mutation ($spotId: ID!) { unlikeSpot(spotId: $spotId) { isLiked likeCount } }
 `;
-const TOGGLE_LIKE = `
-  mutation ($spotId: ID!) { toggleLike(spotId: $spotId) { liked likeCount } }
-`;
 
 type SpotLikeState = { isLiked: boolean | null; likeCount: number };
 
@@ -50,9 +47,6 @@ describe('いいね', () => {
       variables: { spotId },
       token,
     });
-
-  const toggleLike = (spotId: string, token: string) => () =>
-    t.graphql(TOGGLE_LIKE, { variables: { spotId }, token });
 
   const times = <T>(count: number, send: () => Promise<T>) =>
     Array.from({ length: count }, () => send);
@@ -200,63 +194,6 @@ describe('いいね', () => {
       const { rows, likeCount } = await countsOf(spot.id);
       expect(rows).toBeLessThanOrEqual(1);
       expect(likeCount).toBe(rows);
-    });
-  });
-
-  // 直す前の toggleLike で、上の同時実行と同じ条件を流した結果
-  describe('toggleLike の同時実行', () => {
-    it('同じ人のいいねが同時に届くと、1本だけ成功し残りはエラーになる。行と数は一致する', async () => {
-      const spot = await createOthersSpot();
-      const me = await createUser(t.prisma, '自分');
-
-      const responses = await sendConcurrentlyThroughGate(
-        t.prisma,
-        spot.id,
-        times(CONCURRENCY, toggleLike(spot.id, me.token)),
-      );
-
-      expect(responses.filter((res) => res.errors)).toHaveLength(
-        CONCURRENCY - 1,
-      );
-      expect(await countsOf(spot.id)).toEqual({ rows: 1, likeCount: 1 });
-    });
-
-    it('同じ人の取り消しが同時に届くと、1本だけ成功し残りはエラーになる。行と数は一致する', async () => {
-      const spot = await createOthersSpot();
-      const me = await createUser(t.prisma, '自分');
-      await createLike(t.prisma, me.user.id, spot.id);
-
-      const responses = await sendConcurrentlyThroughGate(
-        t.prisma,
-        spot.id,
-        times(CONCURRENCY, toggleLike(spot.id, me.token)),
-      );
-
-      expect(responses.filter((res) => res.errors)).toHaveLength(
-        CONCURRENCY - 1,
-      );
-      expect(await countsOf(spot.id)).toEqual({ rows: 0, likeCount: 0 });
-    });
-
-    it('別の人のいいねが同時に届くと、全部が成功し、行と数は人数に一致する', async () => {
-      const spot = await createOthersSpot();
-      const users = await Promise.all(
-        Array.from({ length: CONCURRENCY }, (_, i) =>
-          createUser(t.prisma, `利用者${i}`),
-        ),
-      );
-
-      const responses = await sendConcurrentlyThroughGate(
-        t.prisma,
-        spot.id,
-        users.map((user) => toggleLike(spot.id, user.token)),
-      );
-
-      expect(responses.filter((res) => res.errors)).toHaveLength(0);
-      expect(await countsOf(spot.id)).toEqual({
-        rows: CONCURRENCY,
-        likeCount: CONCURRENCY,
-      });
     });
   });
 });
