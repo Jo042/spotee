@@ -5,7 +5,7 @@ import { useMutation } from "@apollo/client/react";
 import { Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import { TOGGLE_LIKE } from "@/graphql/mutations/like";
+import { LIKE_SPOT, UNLIKE_SPOT } from "@/graphql/mutations/like";
 import { formatCount } from "@/lib/format";
 
 interface LikeButtonProps {
@@ -26,26 +26,25 @@ export function LikeButton({
   const router = useRouter();
   const [popCount, setPopCount] = useState(0);
 
-  const [toggleLike, { loading }] = useMutation(TOGGLE_LIKE, {
-    variables: { spotId },
-    optimisticResponse: {
-      toggleLike: {
-        __typename: "LikeResult",
-        liked: !isLiked,
-        likeCount: isLiked ? likeCount - 1 : likeCount + 1,
-      },
-    },
-    update(cache, { data }) {
-      if (!data) return;
-      cache.modify({
-        id: cache.identify({ __typename: "Spot", id: spotId }),
-        fields: {
-          isLiked: () => data.toggleLike.liked,
-          likeCount: () => data.toggleLike.likeCount,
-        },
-      });
-    },
+  // 応答の Spot でキャッシュが正規化される。サーバーは冪等だが、逆の操作の
+  // 順番が入れ替わらないよう、応答が返るまで次を送らない
+  const optimisticSpot = (nextLiked: boolean) => ({
+    __typename: "Spot" as const,
+    id: spotId,
+    isLiked: nextLiked,
+    likeCount: nextLiked ? likeCount + 1 : Math.max(0, likeCount - 1),
   });
+
+  const [likeSpot, { loading: liking }] = useMutation(LIKE_SPOT, {
+    variables: { spotId },
+    optimisticResponse: { likeSpot: optimisticSpot(true) },
+  });
+  const [unlikeSpot, { loading: unliking }] = useMutation(UNLIKE_SPOT, {
+    variables: { spotId },
+    optimisticResponse: { unlikeSpot: optimisticSpot(false) },
+  });
+
+  const loading = liking || unliking;
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -55,7 +54,7 @@ export function LikeButton({
       return;
     }
     setPopCount((n) => n + 1);
-    toggleLike();
+    void (isLiked ? unlikeSpot() : likeSpot());
   };
 
   const labeled = variant === "labeled";

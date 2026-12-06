@@ -1,9 +1,20 @@
 import { gql } from "@/graphql/generated";
 
-export const TOGGLE_LIKE = gql(`
-  mutation ToggleLike($spotId: ID!) {
-    toggleLike(spotId: $spotId) {
-      liked
+export const LIKE_SPOT = gql(`
+  mutation LikeSpot($spotId: ID!) {
+    likeSpot(spotId: $spotId) {
+      id
+      isLiked
+      likeCount
+    }
+  }
+`);
+
+export const UNLIKE_SPOT = gql(`
+  mutation UnlikeSpot($spotId: ID!) {
+    unlikeSpot(spotId: $spotId) {
+      id
+      isLiked
       likeCount
     }
   }

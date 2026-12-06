@@ -24,7 +24,8 @@ type Documents = {
     "\n  mutation DeleteCollection($id: ID!) {\n    deleteCollection(id: $id)\n  }\n": typeof types.DeleteCollectionDocument,
     "\n  mutation FollowUser($userId: ID!) {\n    followUser(userId: $userId) {\n      id\n      isFollowing\n      followersCount\n    }\n  }\n": typeof types.FollowUserDocument,
     "\n  mutation UnfollowUser($userId: ID!) {\n    unfollowUser(userId: $userId) {\n      id\n      isFollowing\n      followersCount\n    }\n  }\n": typeof types.UnfollowUserDocument,
-    "\n  mutation ToggleLike($spotId: ID!) {\n    toggleLike(spotId: $spotId) {\n      liked\n      likeCount\n    }\n  }\n": typeof types.ToggleLikeDocument,
+    "\n  mutation LikeSpot($spotId: ID!) {\n    likeSpot(spotId: $spotId) {\n      id\n      isLiked\n      likeCount\n    }\n  }\n": typeof types.LikeSpotDocument,
+    "\n  mutation UnlikeSpot($spotId: ID!) {\n    unlikeSpot(spotId: $spotId) {\n      id\n      isLiked\n      likeCount\n    }\n  }\n": typeof types.UnlikeSpotDocument,
     "\n  mutation CreateSpot($input: CreateSpotInput!) {\n    createSpot(input: $input) {\n      id\n      title\n    }\n  }\n": typeof types.CreateSpotDocument,
     "\n  mutation UpdateSpot($id: ID!, $input: UpdateSpotInput!) {\n    updateSpot(id: $id, input: $input) {\n      id\n      title\n    }\n  }\n": typeof types.UpdateSpotDocument,
     "\n  mutation DeleteSpot($id: ID!) {\n    deleteSpot(id: $id)\n  }\n": typeof types.DeleteSpotDocument,
@@ -63,7 +64,8 @@ const documents: Documents = {
     "\n  mutation DeleteCollection($id: ID!) {\n    deleteCollection(id: $id)\n  }\n": types.DeleteCollectionDocument,
     "\n  mutation FollowUser($userId: ID!) {\n    followUser(userId: $userId) {\n      id\n      isFollowing\n      followersCount\n    }\n  }\n": types.FollowUserDocument,
     "\n  mutation UnfollowUser($userId: ID!) {\n    unfollowUser(userId: $userId) {\n      id\n      isFollowing\n      followersCount\n    }\n  }\n": types.UnfollowUserDocument,
-    "\n  mutation ToggleLike($spotId: ID!) {\n    toggleLike(spotId: $spotId) {\n      liked\n      likeCount\n    }\n  }\n": types.ToggleLikeDocument,
+    "\n  mutation LikeSpot($spotId: ID!) {\n    likeSpot(spotId: $spotId) {\n      id\n      isLiked\n      likeCount\n    }\n  }\n": types.LikeSpotDocument,
+    "\n  mutation UnlikeSpot($spotId: ID!) {\n    unlikeSpot(spotId: $spotId) {\n      id\n      isLiked\n      likeCount\n    }\n  }\n": types.UnlikeSpotDocument,
     "\n  mutation CreateSpot($input: CreateSpotInput!) {\n    createSpot(input: $input) {\n      id\n      title\n    }\n  }\n": types.CreateSpotDocument,
     "\n  mutation UpdateSpot($id: ID!, $input: UpdateSpotInput!) {\n    updateSpot(id: $id, input: $input) {\n      id\n      title\n    }\n  }\n": types.UpdateSpotDocument,
     "\n  mutation DeleteSpot($id: ID!) {\n    deleteSpot(id: $id)\n  }\n": types.DeleteSpotDocument,
@@ -149,7 +151,11 @@ export function gql(source: "\n  mutation UnfollowUser($userId: ID!) {\n    unfo
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function gql(source: "\n  mutation ToggleLike($spotId: ID!) {\n    toggleLike(spotId: $spotId) {\n      liked\n      likeCount\n    }\n  }\n"): (typeof documents)["\n  mutation ToggleLike($spotId: ID!) {\n    toggleLike(spotId: $spotId) {\n      liked\n      likeCount\n    }\n  }\n"];
+export function gql(source: "\n  mutation LikeSpot($spotId: ID!) {\n    likeSpot(spotId: $spotId) {\n      id\n      isLiked\n      likeCount\n    }\n  }\n"): (typeof documents)["\n  mutation LikeSpot($spotId: ID!) {\n    likeSpot(spotId: $spotId) {\n      id\n      isLiked\n      likeCount\n    }\n  }\n"];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(source: "\n  mutation UnlikeSpot($spotId: ID!) {\n    unlikeSpot(spotId: $spotId) {\n      id\n      isLiked\n      likeCount\n    }\n  }\n"): (typeof documents)["\n  mutation UnlikeSpot($spotId: ID!) {\n    unlikeSpot(spotId: $spotId) {\n      id\n      isLiked\n      likeCount\n    }\n  }\n"];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
