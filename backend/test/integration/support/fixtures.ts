@@ -40,6 +40,21 @@ export async function createSpot(prisma: PrismaService, userId: string) {
   });
 }
 
+/** いいね済みの状態を作る（行と like_count を揃える） */
+export async function createLike(
+  prisma: PrismaService,
+  userId: string,
+  spotId: string,
+): Promise<void> {
+  await prisma.$transaction([
+    prisma.like.create({ data: { userId, spotId } }),
+    prisma.spot.update({
+      where: { id: spotId },
+      data: { likeCount: { increment: 1 } },
+    }),
+  ]);
+}
+
 export function createFolder(
   prisma: PrismaService,
   userId: string,
