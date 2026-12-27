@@ -32,6 +32,7 @@ npm run test:integration           # 統合テスト（開発用 DB を起動し
 - **認証**: Supabase Auth に委譲し、NestJS は JWT の検証だけを行う。パスワードに関わる処理をバックエンドに書かない
 - **認可**: 持ち主の確認は取得条件に含める（`findFirst({ where: { id, userId } })`）。他人のリソースは「見つかりません」で返し、存在を明かさない
 - **公開範囲**: 本人以外に見せない情報（メールアドレスなど）は、「本人以外なら null」の判定で隠さず、公開される型に載せない。本人だけが見る情報は、本人しか通らない経路の専用の型に置く
+- **RLS**: 全部の表で有効にし、ポリシーは書かない（認可は NestJS が担う）。表を足すマイグレーションには `ENABLE ROW LEVEL SECURITY` を書く
 - **GraphQL**: Code First。リレーションの取得は必ず DataLoader でまとめる（N+1 を作らない）
 - **ページネーション**: カーソル方式のみ。並び順とカーソル条件には必ず `id` のタイブレークを含める。Connection は `common/connection.util.ts` の `buildConnection` で組み立てる
 - **入力検証**: InputType と class-validator。GraphQL の引数をスカラーで直接受けると検証を素通りするので、InputType にまとめる
