@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client';
 import type { AuthUser } from '../auth/types/auth-user.type';
 import type { SpotConnectionSource } from '../spot/dto/spot-connection.object';
 import { buildConnection } from '../common/connection.util';
+import { toInitialUserName } from './initial-user-name.util';
 import {
   encodeCursor,
   decodeCursor,
@@ -29,14 +30,12 @@ export class UserService {
       return existingUser;
     }
 
-    const defaultName = authUser.email.split('@')[0];
-
     try {
       return await this.prisma.user.create({
         data: {
           supabaseId: authUser.supabaseId,
           email: authUser.email,
-          name: defaultName,
+          name: toInitialUserName(authUser.signUpName),
         },
       });
     } catch (error) {
