@@ -103,13 +103,17 @@ export default function RegisterPage() {
             id="name"
             name="name"
             type="text"
-            autoComplete="name"
+            autoComplete="nickname"
             required
             maxLength={PROFILE_INPUT_LIMITS.name}
+            aria-describedby="name-hint"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="text-input"
           />
+          <p id="name-hint" className="mt-1.5 text-xs text-gray-500">
+            ほかの人にも表示されます。あとから変えられます
+          </p>
         </div>
 
         <div>
