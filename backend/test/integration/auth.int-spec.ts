@@ -3,7 +3,12 @@ import { resetDatabase } from './support/fixtures';
 import { signToken, signTokenWithUntrustedKey } from './support/test-auth';
 
 const ME = `query { me { id name } }`;
-const claims = { sub: 'supabase-user', email: 'someone@example.com' };
+const claims = {
+  sub: 'supabase-user',
+  email: 'someone@example.com',
+  app_metadata: { provider: 'email', providers: ['email'] },
+  user_metadata: { name: '本人' },
+};
 
 describe('JWT の検証', () => {
   let t: TestApp;
@@ -20,7 +25,7 @@ describe('JWT の検証', () => {
     });
 
     expect(res.errors).toBeUndefined();
-    expect(res.data?.me.name).toBe('someone');
+    expect(res.data?.me.name).toBe('本人');
   });
 
   it('信頼していない鍵で署名された JWT は認証エラーになる', async () => {

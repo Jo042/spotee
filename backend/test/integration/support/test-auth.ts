@@ -51,6 +51,13 @@ export async function startJwksServer(): Promise<{
   };
 }
 
+type TokenClaims = {
+  sub: string;
+  email: string;
+  app_metadata?: { provider?: string; providers?: string[] };
+  user_metadata?: Record<string, unknown>;
+};
+
 type TokenOptions = {
   expiresInSeconds?: number;
   privateKey?: KeyObject;
@@ -58,7 +65,7 @@ type TokenOptions = {
 
 /** Supabase が発行するものと同じ形式（ES256）の JWT を作る */
 export function signToken(
-  claims: { sub: string; email: string },
+  claims: TokenClaims,
   {
     expiresInSeconds = 3600,
     privateKey = trustedKeys.privateKey,
@@ -79,9 +86,6 @@ export function signToken(
 }
 
 /** 信頼されていない鍵で署名した JWT（偽造を想定） */
-export function signTokenWithUntrustedKey(claims: {
-  sub: string;
-  email: string;
-}): string {
+export function signTokenWithUntrustedKey(claims: TokenClaims): string {
   return signToken(claims, { privateKey: createKeyPair().privateKey });
 }

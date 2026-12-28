@@ -2,8 +2,12 @@ import { Prisma } from '@prisma/client';
 import { UserService } from './user.service';
 import type { PrismaService } from '../../prisma/prisma.service';
 
-const AUTH_USER = { supabaseId: 'sb-new', email: 'new@example.com' };
-const CREATED = { id: 'user-1', supabaseId: 'sb-new', name: 'new' };
+const AUTH_USER = {
+  supabaseId: 'sb-new',
+  email: 'new@example.com',
+  signUpName: 'たなか',
+};
+const CREATED = { id: 'user-1', supabaseId: 'sb-new', name: 'たなか' };
 
 type PrismaMock = {
   user: { findUnique: jest.Mock; create: jest.Mock };
@@ -37,13 +41,17 @@ describe('UserService.getOrCreateUser', () => {
     expect(prisma.user.create).not.toHaveBeenCalled();
   });
 
-  it('いなければメールアドレスの @ より前を名前にして作る', async () => {
+  it('いなければ登録で入れた名前で作る', async () => {
     const { service, prisma } = createService();
 
     await service.getOrCreateUser(AUTH_USER);
 
     expect(prisma.user.create).toHaveBeenCalledWith({
-      data: { supabaseId: 'sb-new', email: 'new@example.com', name: 'new' },
+      data: {
+        supabaseId: 'sb-new',
+        email: 'new@example.com',
+        name: 'たなか',
+      },
     });
   });
 

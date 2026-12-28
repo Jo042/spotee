@@ -2,8 +2,10 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { passportJwtSecret } from 'jwks-rsa';
+import type { AuthUser } from './types/auth-user.type';
+import { extractSignUpName, type SignUpClaims } from './sign-up-name.util';
 
-interface JwtPayload {
+interface JwtPayload extends SignUpClaims {
   sub: string;
   email: string;
   exp: number;
@@ -28,7 +30,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: JwtPayload) {
+  validate(payload: JwtPayload): AuthUser {
     if (!payload.sub) {
       throw new UnauthorizedException('Invalid token');
     }
@@ -36,6 +38,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     return {
       supabaseId: payload.sub,
       email: payload.email,
+      signUpName: extractSignUpName(payload),
     };
   }
 }
