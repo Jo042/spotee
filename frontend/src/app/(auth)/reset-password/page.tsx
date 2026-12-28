@@ -9,14 +9,12 @@ import {
 } from "@/components/auth/AuthLayout";
 import { Spinner } from "@/components/common/Spinner";
 import { toAuthErrorMessage } from "@/lib/auth-error";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/lib/supabase";
 
 const RECOVERY_LINK_TIMEOUT_MS = 4000;
 
 export default function ResetPasswordPage() {
-  const router = useRouter();
   const { updatePassword, signOut } = useAuth();
 
   const [isRecoveryReady, setIsRecoveryReady] = useState(false);
@@ -65,7 +63,8 @@ export default function ResetPasswordPage() {
     }
 
     await signOut();
-    router.push("/login");
+    // ログアウトするとこの画面が読み込み直されるため、行き先ごと置き換える
+    window.location.replace("/login");
   };
 
   if (isLinkInvalid) {
