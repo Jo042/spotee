@@ -434,8 +434,11 @@ export enum TagSearchMode {
 }
 
 export type UpdateProfileInput = {
+  /** 送らなければ変わらない。null で消える */
   avatarUrl?: InputMaybe<Scalars['String']['input']>;
+  /** 送らなければ変わらない。null で消える */
   bio?: InputMaybe<Scalars['String']['input']>;
+  /** 送らなければ変わらない。null は受け付けない */
   name?: InputMaybe<Scalars['String']['input']>;
 };
 
