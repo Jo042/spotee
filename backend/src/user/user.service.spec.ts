@@ -49,7 +49,6 @@ describe('UserService.getOrCreateUser', () => {
     expect(prisma.user.create).toHaveBeenCalledWith({
       data: {
         supabaseId: 'sb-new',
-        email: 'new@example.com',
         name: 'たなか',
       },
     });
@@ -66,7 +65,6 @@ describe('UserService.getOrCreateUser', () => {
   });
 
   it('一意制約違反でも、同じ supabaseId のユーザーが見つからなければエラーのまま', async () => {
-    // 例: 別の Supabase アカウントが同じメールアドレスで既に登録されている
     const { service, prisma } = createService();
     const error = uniqueViolation();
     prisma.user.create.mockRejectedValue(error);

@@ -19,7 +19,7 @@ export async function createUser(prisma: PrismaService, name: string) {
   const supabaseId = randomUUID();
   const email = `${supabaseId}@example.com`;
   const user = await prisma.user.create({
-    data: { supabaseId, email, name },
+    data: { supabaseId, name },
   });
   return { user, token: signToken({ sub: supabaseId, email }) };
 }

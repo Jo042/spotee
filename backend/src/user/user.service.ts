@@ -34,7 +34,6 @@ export class UserService {
       return await this.prisma.user.create({
         data: {
           supabaseId: authUser.supabaseId,
-          email: authUser.email,
           name: toInitialUserName(authUser.signUpName),
         },
       });
