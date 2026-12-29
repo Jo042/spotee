@@ -12,6 +12,7 @@ import { GoogleButton } from "@/components/auth/GoogleButton";
 import { Spinner } from "@/components/common/Spinner";
 import { toAuthErrorMessage } from "@/lib/auth-error";
 import { PROFILE_INPUT_LIMITS } from "@/lib/profile-form";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password";
 
 export default function RegisterPage() {
   const { signUp, signInWithGoogle, loading } = useAuth();
@@ -149,14 +150,14 @@ export default function RegisterPage() {
             type="password"
             autoComplete="new-password"
             required
-            minLength={6}
+            minLength={PASSWORD_MIN_LENGTH}
             aria-describedby="password-hint"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="text-input"
           />
           <p id="password-hint" className="mt-1.5 text-xs text-gray-500">
-            6文字以上で入力してください
+            {PASSWORD_MIN_LENGTH}文字以上で入力してください
           </p>
         </div>
 
