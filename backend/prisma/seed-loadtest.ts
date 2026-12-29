@@ -13,7 +13,7 @@ const DEFAULT_USER_COUNT = 30;
 const DEFAULT_SPOT_COUNT = 3000;
 const INSERT_CHUNK_SIZE = 500;
 const CREATED_AT_RANGE_DAYS = 180;
-const LOADTEST_USER_EMAIL_PREFIX = 'loadtest-user-';
+const LOADTEST_SUPABASE_ID_PREFIX = 'loadtest-user-';
 
 // 生成した行をメモリに溜め込まずに済むよう、この単位で生成と投入を繰り返す
 const SPOT_BATCH_SIZE = 1000;
@@ -148,17 +148,16 @@ async function createDummyUsers(): Promise<string[]> {
   await prisma.user.createMany({
     data: Array.from({ length: USER_COUNT }, (_, index) => ({
       id: randomUUID(),
-      supabaseId: randomUUID(),
-      email: `${LOADTEST_USER_EMAIL_PREFIX}${index}@example.com`,
+      supabaseId: `${LOADTEST_SUPABASE_ID_PREFIX}${index}`,
       name: `負荷検証ユーザー${index}`,
     })),
     skipDuplicates: true,
   });
 
-  // 既存ユーザーが残っている場合 createMany は email の重複でスキップされ、
+  // 既存ユーザーが残っている場合 createMany は supabaseId の重複でスキップされ、
   // 生成したidはDBに存在しない。スポットの外部キーに使うため実際のidを取り直す
   const users = await prisma.user.findMany({
-    where: { email: { startsWith: LOADTEST_USER_EMAIL_PREFIX } },
+    where: { supabaseId: { startsWith: LOADTEST_SUPABASE_ID_PREFIX } },
     select: { id: true },
   });
   return users.map((user) => user.id);
@@ -262,7 +261,7 @@ async function insertBatch(batch: GeneratedSpots): Promise<void> {
 async function resetSpotData(): Promise<void> {
   await prisma.$executeRaw`TRUNCATE TABLE spot_mood_tags, spot_attribute_tags, spot_images, spots RESTART IDENTITY CASCADE`;
   await prisma.user.deleteMany({
-    where: { email: { startsWith: LOADTEST_USER_EMAIL_PREFIX } },
+    where: { supabaseId: { startsWith: LOADTEST_SUPABASE_ID_PREFIX } },
   });
 }
 
