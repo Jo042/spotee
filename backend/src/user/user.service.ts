@@ -59,7 +59,7 @@ export class UserService {
 
   updateUser(
     id: string,
-    data: { name?: string; bio?: string; avatarUrl?: string },
+    data: { name?: string; bio?: string | null; avatarUrl?: string | null },
   ) {
     return this.prisma.user.update({
       where: { id },

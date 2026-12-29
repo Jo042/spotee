@@ -49,6 +49,10 @@ describe('UpdateProfileInput', () => {
     it('空白だけなら落ちる', async () => {
       expect(await failedProperties({ name: '   ' })).toContain('name');
     });
+
+    it('null なら落ちる（名前は消せない）', async () => {
+      expect(await failedProperties({ name: null })).toContain('name');
+    });
   });
 
   describe('自己紹介', () => {
@@ -60,6 +64,10 @@ describe('UpdateProfileInput', () => {
       expect(await failedProperties({ bio: 'あ'.repeat(201) })).toContain(
         'bio',
       );
+    });
+
+    it('null なら通る（消すという意味）', async () => {
+      expect(await failedProperties({ bio: null })).toEqual([]);
     });
   });
 
