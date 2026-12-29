@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 const nextConfig: NextConfig = {
+  // AI への指示は CLAUDE.md にまとめる。next dev に AGENTS.md を作らせない
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: {
     remotePatterns: [
       ...(supabaseUrl
