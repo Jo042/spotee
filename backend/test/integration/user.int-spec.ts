@@ -38,3 +38,59 @@ describe('ユーザーの公開範囲', () => {
     expect(res.errors?.[0].extensions?.code).toBe('GRAPHQL_VALIDATION_FAILED');
   });
 });
+
+describe('プロフィール編集', () => {
+  const BEFORE = {
+    name: '自分',
+    bio: 'カフェが好きです',
+    avatarUrl: 'https://example.com/before.jpg',
+  };
+  let t: TestApp;
+
+  beforeAll(async () => {
+    t = await createTestApp();
+  });
+  afterAll(() => t.close());
+  beforeEach(() => resetDatabase(t.prisma));
+
+  async function update(input: Record<string, unknown>) {
+    const { user, token } = await createUser(t.prisma, BEFORE.name);
+    await t.prisma.user.update({ where: { id: user.id }, data: BEFORE });
+
+    const res = await t.graphql(
+      `mutation ($input: UpdateProfileInput!) { updateProfile(input: $input) { id } }`,
+      { token, variables: { input } },
+    );
+    const saved = await t.prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+      select: { name: true, bio: true, avatarUrl: true },
+    });
+    return { res, saved };
+  }
+
+  it('自己紹介に null を送ると消え、送っていない名前と画像は残る', async () => {
+    const { res, saved } = await update({ bio: null });
+
+    expect(res.errors).toBeUndefined();
+    expect(saved).toEqual({ ...BEFORE, bio: null });
+  });
+
+  it('名前だけを送ると、自己紹介と画像は変わらない', async () => {
+    const { res, saved } = await update({ name: '新しい名前' });
+
+    expect(res.errors).toBeUndefined();
+    expect(saved).toEqual({ ...BEFORE, name: '新しい名前' });
+  });
+
+  it('名前に null を送ると、入力のエラーになり、何も変わらない', async () => {
+    const { res, saved } = await update({ name: null, bio: null });
+
+    expect(res.errors?.[0].extensions).toMatchObject({
+      code: 'BAD_REQUEST',
+      originalError: {
+        message: expect.arrayContaining(['名前を入力してください']) as string[],
+      },
+    });
+    expect(saved).toEqual(BEFORE);
+  });
+});

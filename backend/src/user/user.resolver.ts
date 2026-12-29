@@ -95,7 +95,11 @@ export class UserResolver {
   ): Promise<UserNode> {
     const user = await this.userService.getOrCreateUser(authUser);
 
-    const updateData: { name?: string; bio?: string; avatarUrl?: string } = {};
+    const updateData: {
+      name?: string;
+      bio?: string | null;
+      avatarUrl?: string | null;
+    } = {};
     if (input.name !== undefined) updateData.name = input.name;
     if (input.bio !== undefined) updateData.bio = input.bio;
     if (input.avatarUrl !== undefined) updateData.avatarUrl = input.avatarUrl;

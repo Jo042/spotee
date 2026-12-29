@@ -12,7 +12,7 @@ import { Avatar } from "@/components/common/Avatar";
 import { FieldLabel } from "@/components/common/FieldLabel";
 import { Spinner } from "@/components/common/Spinner";
 import { charCountLabel } from "@/lib/format";
-import { PROFILE_INPUT_LIMITS } from "@/lib/profile-form";
+import { PROFILE_INPUT_LIMITS, toProfileInput } from "@/lib/profile-form";
 
 interface ProfileEditFormProps {
   initialName: string;
@@ -67,13 +67,7 @@ export function ProfileEditForm({
     setError(null);
     try {
       await updateProfile({
-        variables: {
-          input: {
-            name: name.trim(),
-            bio: bio.trim() || undefined,
-            avatarUrl: avatarUrl || undefined,
-          },
-        },
+        variables: { input: toProfileInput({ name, bio, avatarUrl }) },
       });
       router.push("/mypage");
       router.refresh();

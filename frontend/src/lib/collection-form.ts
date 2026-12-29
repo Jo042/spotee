@@ -1,4 +1,5 @@
 import type { CollectionInput } from "@/graphql/generated/graphql";
+import { trimOrNull } from "./form-value";
 
 /**
  * サーバーの検証の上限（backend/src/collection/dto/collection-input.constants.ts）の写し。
@@ -50,11 +51,6 @@ export function updateComment(
 ): SelectedSpot[] {
   return spots.map((s) => (s.spotId === spotId ? { ...s, comment } : s));
 }
-
-const trimOrNull = (value: string | null | undefined) => {
-  const trimmed = value?.trim() ?? "";
-  return trimmed === "" ? null : trimmed;
-};
 
 /** 送信する形に直す。並びは画面の順のまま（サーバーが配列の順を表示順にする） */
 export function toCollectionInput(
