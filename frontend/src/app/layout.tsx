@@ -5,6 +5,7 @@ import { Providers } from "./provider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { InAppNavigationTracker } from "@/components/common/InAppNavigationTracker";
+import { ReloadOnUserChange } from "@/components/auth/ReloadOnUserChange";
 
 const notoSansJP = Noto_Sans_JP({
   variable: "--font-noto-sans-jp",
@@ -39,6 +40,7 @@ export default function RootLayout({
         className={`${notoSansJP.variable} ${zenKaku.variable} flex min-h-screen flex-col font-sans antialiased`}
       >
         <Providers>
+          <ReloadOnUserChange />
           <InAppNavigationTracker />
           <Header />
           <div className="flex-1">{children}</div>
