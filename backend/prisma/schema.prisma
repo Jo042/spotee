@@ -11,8 +11,6 @@ datasource db {
 model User {
   id          String   @id @default(uuid())
   supabaseId  String   @unique @map("supabase_id")
-  /// 使っていない。次のマイグレーションで列ごと消す
-  email       String?  @unique @ignore
   name        String
   avatarUrl   String?  @map("avatar_url")
   bio         String?
