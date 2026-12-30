@@ -48,7 +48,9 @@ export async function createTestApp(): Promise<TestApp> {
     logger: false,
   });
   configureApp(app);
-  await app.init();
+  // 待ち受けていないサーバーを渡すと、supertest は通信のたびに開け閉めする。
+  // 選ばれたポートを 127.0.0.1 で使っている別のプログラムがあると、そちらに届いてしまう
+  await app.listen(0, '127.0.0.1');
 
   return {
     prisma: app.get(PrismaService),
