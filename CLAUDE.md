@@ -35,7 +35,7 @@ npm run test:integration           # 統合テスト（開発用 DB を起動し
 - **RLS**: 全部の表で有効にし、ポリシーは書かない（認可は NestJS が担う）。表を足すマイグレーションには `ENABLE ROW LEVEL SECURITY` を書く
 - **GraphQL**: Code First。リレーションの取得は必ず DataLoader でまとめる（N+1 を作らない）
 - **ページネーション**: カーソル方式のみ。並び順とカーソル条件には必ず `id` のタイブレークを含める。Connection は `common/connection.util.ts` の `buildConnection` で組み立てる
-- **入力検証**: InputType と class-validator。GraphQL の引数をスカラーで直接受けると検証を素通りするので、InputType にまとめる
+- **入力検証**: InputType と class-validator。GraphQL の引数をスカラーで直接受けると検証を素通りするので、InputType か ArgsType にまとめる。一覧の `first`・`after` は `common/dto/pagination.args.ts` の `PaginationArgs` を使う
 - **エラー**: 利用者に見せる文言は `BAD_REQUEST`（入力検証）だけ。フロントは `getUserFacingErrorMessage` を通す
 - **画像**: フロントから Supabase Storage へ直接アップロードする。URL は自分の Storage のバケットだけを許可する
 - **デザイン**: UI は `DESIGN.md` に従う
