@@ -23,6 +23,7 @@ import { FollowLoader } from '../follow/follow.loader';
 import { FollowService } from '../follow/follow.service';
 import { UserConnection } from './dto/user-connection.object';
 import type { UserConnectionSource } from './dto/user-connection.object';
+import { PaginationArgs } from '../common/dto/pagination.args';
 
 @Resolver(() => User)
 export class UserResolver {
@@ -52,9 +53,7 @@ export class UserResolver {
   @UseGuards(GqlAuthGuard)
   async getMySpots(
     @CurrentUser() authUser: AuthUser,
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
   ): Promise<SpotConnectionSource> {
     const user = await this.userService.getOrCreateUser(authUser);
     return this.userService.mySpots(user.id, first, after);
@@ -68,9 +67,7 @@ export class UserResolver {
   @UseGuards(OptionalGqlAuthGuard)
   getUserSpots(
     @Args('userId', { type: () => ID }) userId: string,
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
   ): Promise<SpotConnectionSource> {
     return this.userService.spotsByUser(userId, first, after);
   }
@@ -79,9 +76,7 @@ export class UserResolver {
   @UseGuards(GqlAuthGuard)
   async getMyLikedSpots(
     @CurrentUser() authUser: AuthUser,
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
   ): Promise<SpotConnectionSource> {
     const user = await this.userService.getOrCreateUser(authUser);
     return this.userService.myLikedSpots(user.id, first, after);
@@ -111,9 +106,7 @@ export class UserResolver {
   @UseGuards(OptionalGqlAuthGuard)
   getUserFollowers(
     @Args('userId', { type: () => ID }) userId: string,
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
   ): Promise<UserConnectionSource> {
     return this.followService.followers(userId, first, after);
   }
@@ -122,9 +115,7 @@ export class UserResolver {
   @UseGuards(OptionalGqlAuthGuard)
   getUserFollowing(
     @Args('userId', { type: () => ID }) userId: string,
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
   ): Promise<UserConnectionSource> {
     return this.followService.following(userId, first, after);
   }

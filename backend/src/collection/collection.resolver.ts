@@ -28,6 +28,7 @@ import {
   CollectionConnection,
   type CollectionConnectionSource,
 } from './dto/collection-connection.object';
+import { PaginationArgs } from '../common/dto/pagination.args';
 
 @Resolver(() => Collection)
 export class CollectionResolver {
@@ -42,9 +43,7 @@ export class CollectionResolver {
   @Query(() => CollectionConnection)
   @UseGuards(OptionalGqlAuthGuard)
   collections(
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
     @Args('filter', { type: () => CollectionFilterInput, nullable: true })
     filter?: CollectionFilterInput,
   ): Promise<CollectionConnectionSource> {
@@ -63,9 +62,7 @@ export class CollectionResolver {
   @UseGuards(GqlAuthGuard)
   async myCollections(
     @CurrentUser() authUser: AuthUser,
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
   ): Promise<CollectionConnectionSource> {
     const me = await this.userService.getOrCreateUser(authUser);
     return this.collectionService.findByUser(me.id, first, after);
