@@ -4,6 +4,7 @@ import { BookmarkService } from './bookmark.service';
 import { BookmarkLoader } from './bookmark.loader';
 import { SpotConnection } from '../spot/dto/spot-connection.object';
 import type { SpotConnectionSource } from '../spot/dto/spot-connection.object';
+import { PaginationArgs } from '../common/dto/pagination.args';
 
 @Resolver(() => Folder)
 export class FolderResolver {
@@ -25,9 +26,7 @@ export class FolderResolver {
   @ResolveField(() => SpotConnection)
   async spots(
     @Parent() folder: FolderNode,
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
   ): Promise<SpotConnectionSource> {
     return this.bookmarkService.folderSpots(folder.id, first, after);
   }

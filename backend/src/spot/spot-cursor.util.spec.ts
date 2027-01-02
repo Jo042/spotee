@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import {
   encodeCursor,
   decodeCursor,
@@ -51,25 +52,42 @@ describe('encodeCursor', () => {
 });
 
 describe('decodeCursor', () => {
+  const valid = {
+    id: '6191d552-8cba-4e1d-9de7-2c96e75e9279',
+    createdAt: BASE_DATE_ISO,
+  };
+  const toCursor = (data: unknown) =>
+    Buffer.from(JSON.stringify(data)).toString('base64');
+
   it('encodeCursor で生成したカーソルを正しくデコードできる', () => {
-    const original = { id: 'spot-1', createdAt: BASE_DATE, likeCount: 10 };
-    const cursor = encodeCursor(original, SpotSortBy.LIKE_COUNT);
-    const decoded = decodeCursor(cursor);
+    const cursor = encodeCursor(
+      { id: valid.id, createdAt: BASE_DATE, likeCount: 10 },
+      SpotSortBy.LIKE_COUNT,
+    );
 
-    expect(decoded).toEqual({
-      id: 'spot-1',
-      createdAt: BASE_DATE_ISO,
-      likeCount: 10,
-    });
+    expect(decodeCursor(cursor)).toEqual({ ...valid, likeCount: 10 });
   });
 
-  it('不正な文字列を渡すと Error を投げる', () => {
-    expect(() => decodeCursor('not-valid-base64!!')).toThrow('Invalid cursor');
-  });
-
-  it('base64 だが JSON でない文字列を渡すと Error を投げる', () => {
-    const notJson = Buffer.from('hello').toString('base64');
-    expect(() => decodeCursor(notJson)).toThrow('Invalid cursor');
+  it.each([
+    ['base64 でない文字列', 'not-valid-base64!!'],
+    ['base64 だが JSON でない', Buffer.from('hello').toString('base64')],
+    ['JSON の null', toCursor(null)],
+    ['JSON の数値', toCursor(1)],
+    ['id が無い', toCursor({ createdAt: valid.createdAt })],
+    ['id が UUID でない', toCursor({ ...valid, id: 'spot-1' })],
+    ['id が文字列でない', toCursor({ ...valid, id: { contains: 'a' } })],
+    ['createdAt が無い', toCursor({ id: valid.id })],
+    ['createdAt が日時でない', toCursor({ ...valid, createdAt: 'not-a-date' })],
+    [
+      'createdAt が存在しない月',
+      toCursor({ ...valid, createdAt: '2026-13-01T00:00:00.000Z' }),
+    ],
+    [
+      'createdAt の年が DB の範囲を超える',
+      toCursor({ ...valid, createdAt: '+275000-01-01T00:00:00.000Z' }),
+    ],
+  ])('%s なら入力エラーにする', (_case, cursor) => {
+    expect(() => decodeCursor(cursor)).toThrow(BadRequestException);
   });
 });
 
@@ -228,12 +246,12 @@ describe('assertCursorMatchesSort', () => {
     it('LIKE_COUNT ソートに likeCount を含まないカーソルを渡すと落ちる', () => {
       expect(() =>
         assertCursorMatchesSort(base, SpotSortBy.LIKE_COUNT),
-      ).toThrow('Invalid cursor');
+      ).toThrow(BadRequestException);
     });
 
     it('TITLE ソートに title を含まないカーソルを渡すと落ちる', () => {
       expect(() => assertCursorMatchesSort(base, SpotSortBy.TITLE)).toThrow(
-        'Invalid cursor',
+        BadRequestException,
       );
     });
 
@@ -253,26 +271,18 @@ describe('assertCursorMatchesSort', () => {
     });
   });
 
-  describe('壊れたカーソル', () => {
-    it('id が空文字なら落ちる', () => {
+  it.each([1.5, -1, 2_147_483_648])(
+    'likeCount が DB に入らない値（%s）なら落ちる',
+    (likeCount) => {
       expect(() =>
-        assertCursorMatchesSort({ ...base, id: '' }, SpotSortBy.CREATED_AT),
-      ).toThrow('Invalid cursor');
-    });
-
-    it('createdAt が日付として解釈できないなら落ちる', () => {
-      expect(() =>
-        assertCursorMatchesSort(
-          { ...base, createdAt: 'not-a-date' },
-          SpotSortBy.CREATED_AT,
-        ),
-      ).toThrow('Invalid cursor');
-    });
-  });
+        assertCursorMatchesSort({ ...base, likeCount }, SpotSortBy.LIKE_COUNT),
+      ).toThrow(BadRequestException);
+    },
+  );
 
   it('buildCursorCondition からも検証が働く', () => {
     expect(() =>
       buildCursorCondition(base, SpotSortBy.LIKE_COUNT, SortOrder.DESC),
-    ).toThrow('Invalid cursor');
+    ).toThrow(BadRequestException);
   });
 });

@@ -1,4 +1,6 @@
+import { BadRequestException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { isUUID } from 'class-validator';
 import { SpotSortBy, SortOrder } from './dto/spot-sort.input';
 
 export type CursorData = {
@@ -31,12 +33,44 @@ export function encodeCursor(spot: CursorSource, sortBy: SpotSortBy): string {
   return Buffer.from(JSON.stringify(data)).toString('base64');
 }
 
+/** PostgreSQL の integer に入る最大の数 */
+const INTEGER_MAX = 2_147_483_647;
+/** encodeCursor が書く形（Date.toISOString） */
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+const invalidCursorError = () =>
+  new BadRequestException(
+    '続きの位置を読み取れませんでした。一覧を開き直してください',
+  );
+
+/**
+ * カーソルを元に戻す。送られてきた値なので、どの一覧でも使う id と createdAt は
+ * ここで検証する。並び順ごとの項目は assertCursorMatchesSort で検証する
+ */
 export function decodeCursor(cursor: string): CursorData {
+  const data = parseCursor(cursor);
+
+  if (!isUUID(data?.id) || !isIsoDateTime(data?.createdAt)) {
+    throw invalidCursorError();
+  }
+
+  return data as CursorData;
+}
+
+function parseCursor(cursor: string): Partial<CursorData> | null {
   try {
     return JSON.parse(Buffer.from(cursor, 'base64').toString('utf-8'));
   } catch {
-    throw new Error('Invalid cursor');
+    throw invalidCursorError();
   }
+}
+
+function isIsoDateTime(value: unknown): boolean {
+  return (
+    typeof value === 'string' &&
+    ISO_DATE_TIME.test(value) &&
+    !Number.isNaN(Date.parse(value))
+  );
 }
 
 /**
@@ -49,24 +83,25 @@ export function assertCursorMatchesSort(
   cursorData: CursorData,
   sortBy: SpotSortBy,
 ): void {
-  if (typeof cursorData.id !== 'string' || cursorData.id === '') {
-    throw new Error('Invalid cursor');
-  }
-
-  if (Number.isNaN(new Date(cursorData.createdAt).getTime())) {
-    throw new Error('Invalid cursor');
-  }
-
   if (
     sortBy === SpotSortBy.LIKE_COUNT &&
-    typeof cursorData.likeCount !== 'number'
+    !isStorableCount(cursorData.likeCount)
   ) {
-    throw new Error('Invalid cursor');
+    throw invalidCursorError();
   }
 
   if (sortBy === SpotSortBy.TITLE && typeof cursorData.title !== 'string') {
-    throw new Error('Invalid cursor');
+    throw invalidCursorError();
   }
+}
+
+function isStorableCount(value: number | undefined): boolean {
+  return (
+    value !== undefined &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= INTEGER_MAX
+  );
 }
 
 export type CreatedAtCursorCondition = {

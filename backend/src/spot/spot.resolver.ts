@@ -3,7 +3,6 @@ import {
   Query,
   Mutation,
   Args,
-  Int,
   ID,
   ResolveField,
   Parent,
@@ -28,6 +27,7 @@ import { SpotConnection } from './dto/spot-connection.object';
 import type { SpotConnectionSource } from './dto/spot-connection.object';
 import { SpotSortInput } from './dto/spot-sort.input';
 import { SpotFilterInput } from './dto/spot-filter.input';
+import { PaginationArgs } from '../common/dto/pagination.args';
 
 @Resolver(() => Spot)
 export class SpotResolver {
@@ -59,9 +59,7 @@ export class SpotResolver {
   @UseGuards(OptionalGqlAuthGuard)
   @Query(() => SpotConnection, { name: 'spots' })
   async getSpots(
-    @Args('first', { type: () => Int, nullable: true, defaultValue: 20 })
-    first: number,
-    @Args('after', { type: () => String, nullable: true }) after?: string,
+    @Args() { first, after }: PaginationArgs,
     @Args('sort', { type: () => SpotSortInput, nullable: true })
     sort?: SpotSortInput,
     @Args('filter', { type: () => SpotFilterInput, nullable: true })
